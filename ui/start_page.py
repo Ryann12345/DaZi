@@ -14,22 +14,22 @@ class StartPage(tk.Frame):
         self._create_widgets()
     
     def _setup_fonts(self):
-        self.title_font = font.Font(family='Microsoft YaHei UI', size=36, weight='bold')
-        self.subtitle_font = font.Font(family='Microsoft YaHei UI', size=14)
-        self.card_heading_font = font.Font(family='Microsoft YaHei UI', size=13, weight='bold')
-        self.label_font = font.Font(family='Microsoft YaHei UI', size=12)
-        self.button_font = font.Font(family='Microsoft YaHei UI', size=16, weight='bold')
+        self.title_font = font.Font(family='Microsoft YaHei UI', size=32, weight='bold')
+        self.subtitle_font = font.Font(family='Microsoft YaHei UI', size=13)
+        self.card_heading_font = font.Font(family='Microsoft YaHei UI', size=12, weight='bold')
+        self.label_font = font.Font(family='Microsoft YaHei UI', size=11)
+        self.button_font = font.Font(family='Microsoft YaHei UI', size=15, weight='bold')
         self.small_font = font.Font(family='Microsoft YaHei UI', size=10)
-        self.score_font = font.Font(family='Microsoft YaHei UI', size=24, weight='bold')
-        self.help_title_font = font.Font(family='Microsoft YaHei UI', size=11, weight='bold')
-        self.help_desc_font = font.Font(family='Microsoft YaHei UI', size=10)
+        self.score_font = font.Font(family='Microsoft YaHei UI', size=20, weight='bold')
+        self.help_title_font = font.Font(family='Microsoft YaHei UI', size=10, weight='bold')
+        self.help_desc_font = font.Font(family='Microsoft YaHei UI', size=9)
     
     def _create_widgets(self):
         main_container = tk.Frame(self, bg=GameConfig.COLORS['background'])
-        main_container.pack(expand=True, fill=tk.BOTH, padx=30, pady=20)
+        main_container.pack(fill=tk.BOTH, padx=25, pady=15)
         
         title_section = tk.Frame(main_container, bg=GameConfig.COLORS['background'])
-        title_section.pack(pady=(0, 15))
+        title_section.pack(pady=(0, 10))
         
         title_label = tk.Label(
             title_section,
@@ -44,9 +44,9 @@ class StartPage(tk.Frame):
             title_section,
             bg=GameConfig.COLORS['highlight'],
             height=2,
-            width=150
+            width=120
         )
-        title_underline.pack(pady=(8, 0))
+        title_underline.pack(pady=(5, 0))
         
         subtitle_label = tk.Label(
             title_section,
@@ -55,30 +55,29 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['background']
         )
-        subtitle_label.pack(pady=(8, 0))
+        subtitle_label.pack(pady=(5, 0))
         
         content_section = tk.Frame(main_container, bg=GameConfig.COLORS['background'])
-        content_section.pack(fill=tk.BOTH, expand=True)
+        content_section.pack(fill=tk.X, pady=(0, 10))
         
-        upper_section = tk.Frame(content_section, bg=GameConfig.COLORS['background'])
-        upper_section.pack(fill=tk.BOTH, expand=True)
+        upper_row = tk.Frame(content_section, bg=GameConfig.COLORS['background'])
+        upper_row.pack(fill=tk.X)
         
-        left_upper = tk.Frame(upper_section, bg=GameConfig.COLORS['background'])
-        left_upper.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(0, 10))
+        left_col = tk.Frame(upper_row, bg=GameConfig.COLORS['background'])
+        left_col.pack(side=tk.LEFT, fill=tk.X, expand=True, padx=(0, 8))
         
-        right_upper = tk.Frame(upper_section, bg=GameConfig.COLORS['background'])
-        right_upper.pack(side=tk.RIGHT, fill=tk.BOTH, expand=True, padx=(10, 0))
+        right_col = tk.Frame(upper_row, bg=GameConfig.COLORS['background'])
+        right_col.pack(side=tk.RIGHT, fill=tk.X, expand=True, padx=(8, 0))
         
         max_score = DataManager.get_max_score()
         if max_score > 0:
-            self._create_score_card(left_upper, max_score)
+            self._create_score_card(left_col, max_score)
         
-        self._create_difficulty_selector(left_upper if max_score == 0 else right_upper)
+        self._create_difficulty_selector(left_col if max_score == 0 else right_col)
+        self._create_help_card(right_col if max_score > 0 else left_col)
         
-        self._create_help_card(right_upper if max_score > 0 else left_upper)
-        
-        button_section = tk.Frame(content_section, bg=GameConfig.COLORS['background'])
-        button_section.pack(fill=tk.X, pady=(10, 0))
+        button_section = tk.Frame(main_container, bg=GameConfig.COLORS['background'])
+        button_section.pack(pady=(5, 0))
         
         self._create_start_button(button_section)
     
@@ -89,10 +88,10 @@ class StartPage(tk.Frame):
             highlightbackground=GameConfig.COLORS['card_border'],
             highlightthickness=1
         )
-        card.pack(fill=tk.X, pady=(0, 10))
+        card.pack(fill=tk.X, pady=(0, 8))
         
-        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=15, pady=12)
-        card_inner.pack(fill=tk.BOTH)
+        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=12, pady=10)
+        card_inner.pack(fill=tk.X)
         
         header_frame = tk.Frame(card_inner, bg=GameConfig.COLORS['card_bg'])
         header_frame.pack(fill=tk.X)
@@ -100,7 +99,7 @@ class StartPage(tk.Frame):
         trophy_icon = tk.Label(
             header_frame,
             text='🏆',
-            font=('Segoe UI Emoji', 16),
+            font=('Segoe UI Emoji', 14),
             bg=GameConfig.COLORS['card_bg']
         )
         trophy_icon.pack(side=tk.LEFT)
@@ -112,7 +111,7 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['text_light'],
             bg=GameConfig.COLORS['card_bg']
         )
-        title_label.pack(side=tk.LEFT, padx=(8, 0))
+        title_label.pack(side=tk.LEFT, padx=(6, 0))
         
         score_value = tk.Label(
             card_inner,
@@ -121,7 +120,7 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['combo_text'],
             bg=GameConfig.COLORS['card_bg']
         )
-        score_value.pack(pady=(8, 0))
+        score_value.pack(pady=(5, 0))
         
         score_desc = tk.Label(
             card_inner,
@@ -130,7 +129,7 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['card_bg']
         )
-        score_desc.pack(pady=(3, 0))
+        score_desc.pack(pady=(2, 0))
     
     def _create_difficulty_selector(self, parent):
         card = tk.Frame(
@@ -139,18 +138,18 @@ class StartPage(tk.Frame):
             highlightbackground=GameConfig.COLORS['card_border'],
             highlightthickness=1
         )
-        card.pack(fill=tk.X, pady=(0, 10))
+        card.pack(fill=tk.X)
         
-        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=15, pady=12)
-        card_inner.pack(fill=tk.BOTH)
+        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=12, pady=10)
+        card_inner.pack(fill=tk.X)
         
         header_frame = tk.Frame(card_inner, bg=GameConfig.COLORS['card_bg'])
-        header_frame.pack(fill=tk.X, pady=(0, 10))
+        header_frame.pack(fill=tk.X, pady=(0, 8))
         
         difficulty_icon = tk.Label(
             header_frame,
             text='⚡',
-            font=('Segoe UI Emoji', 16),
+            font=('Segoe UI Emoji', 14),
             bg=GameConfig.COLORS['card_bg']
         )
         difficulty_icon.pack(side=tk.LEFT)
@@ -162,7 +161,7 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['text_light'],
             bg=GameConfig.COLORS['card_bg']
         )
-        title_label.pack(side=tk.LEFT, padx=(8, 0))
+        title_label.pack(side=tk.LEFT, padx=(6, 0))
         
         self.selected_difficulty = tk.StringVar(value='normal')
         
@@ -186,11 +185,11 @@ class StartPage(tk.Frame):
                 activeforeground=color,
                 cursor='hand2',
                 relief=tk.FLAT,
-                padx=12,
-                pady=8,
+                padx=10,
+                pady=6,
                 command=lambda v=value: self._select_difficulty(v)
             )
-            btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 5))
+            btn.pack(side=tk.LEFT, expand=True, fill=tk.X, padx=(0, 4))
             self.difficulty_buttons[value] = btn
             
             btn.bind('<Enter>', lambda e, v=value: self._on_difficulty_enter(v))
@@ -235,11 +234,8 @@ class StartPage(tk.Frame):
         self._update_difficulty_buttons()
     
     def _create_start_button(self, parent):
-        button_frame = tk.Frame(parent, bg=GameConfig.COLORS['background'])
-        button_frame.pack()
-        
         self.start_button = tk.Button(
-            button_frame,
+            parent,
             text='🎮 开始游戏',
             font=self.button_font,
             fg='#ffffff',
@@ -248,8 +244,8 @@ class StartPage(tk.Frame):
             activeforeground='#ffffff',
             cursor='hand2',
             relief=tk.FLAT,
-            padx=50,
-            pady=15,
+            padx=40,
+            pady=12,
             command=self._start_game
         )
         self.start_button.pack()
@@ -258,13 +254,13 @@ class StartPage(tk.Frame):
         self.start_button.bind('<Leave>', self._on_start_leave)
         
         hint_label = tk.Label(
-            button_frame,
+            parent,
             text='按 Enter 键快速开始',
             font=self.small_font,
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['background']
         )
-        hint_label.pack(pady=(6, 0))
+        hint_label.pack(pady=(4, 0))
     
     def _on_start_enter(self, event):
         self.start_button.config(bg=GameConfig.COLORS['button_hover'])
@@ -279,18 +275,18 @@ class StartPage(tk.Frame):
             highlightbackground=GameConfig.COLORS['card_border'],
             highlightthickness=1
         )
-        card.pack(fill=tk.BOTH, expand=True)
+        card.pack(fill=tk.BOTH)
         
-        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=15, pady=12)
-        card_inner.pack(fill=tk.BOTH, expand=True)
+        card_inner = tk.Frame(card, bg=GameConfig.COLORS['card_bg'], padx=12, pady=10)
+        card_inner.pack(fill=tk.BOTH)
         
         header_frame = tk.Frame(card_inner, bg=GameConfig.COLORS['card_bg'])
-        header_frame.pack(fill=tk.X, pady=(0, 8))
+        header_frame.pack(fill=tk.X, pady=(0, 6))
         
         help_icon = tk.Label(
             header_frame,
             text='📖',
-            font=('Segoe UI Emoji', 16),
+            font=('Segoe UI Emoji', 14),
             bg=GameConfig.COLORS['card_bg']
         )
         help_icon.pack(side=tk.LEFT)
@@ -302,7 +298,7 @@ class StartPage(tk.Frame):
             fg=GameConfig.COLORS['text_light'],
             bg=GameConfig.COLORS['card_bg']
         )
-        title_label.pack(side=tk.LEFT, padx=(8, 0))
+        title_label.pack(side=tk.LEFT, padx=(6, 0))
         
         help_items = [
             ('⌨️', '输入单词', '输入屏幕上掉落的单词'),
@@ -313,19 +309,19 @@ class StartPage(tk.Frame):
         
         for icon, title, description in help_items:
             item_frame = tk.Frame(card_inner, bg=GameConfig.COLORS['card_bg'])
-            item_frame.pack(fill=tk.X, pady=(4, 0))
+            item_frame.pack(fill=tk.X, pady=(3, 0))
             
             icon_label = tk.Label(
                 item_frame,
                 text=icon,
-                font=('Segoe UI Emoji', 14),
+                font=('Segoe UI Emoji', 12),
                 bg=GameConfig.COLORS['card_bg'],
                 width=2
             )
             icon_label.pack(side=tk.LEFT, anchor=tk.NW)
             
             text_frame = tk.Frame(item_frame, bg=GameConfig.COLORS['card_bg'])
-            text_frame.pack(side=tk.LEFT, padx=(6, 0), fill=tk.X, expand=True)
+            text_frame.pack(side=tk.LEFT, padx=(4, 0), fill=tk.X)
             
             title_label = tk.Label(
                 text_frame,

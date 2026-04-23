@@ -6,6 +6,7 @@ from config import GameConfig
 from game import GameState, WordGenerator, FallingWord, EffectsManager, SpecialWord
 from utils.data_manager import DataManager
 
+
 class GamePage(tk.Frame):
     def __init__(self, parent, controller, difficulty):
         super().__init__(parent, bg=GameConfig.COLORS['background'])
@@ -21,48 +22,54 @@ class GamePage(tk.Frame):
         self.effects_manager = None
         self.game_canvas = None
         
+        self._setup_fonts()
         self._create_widgets()
         self._bind_events()
     
+    def _setup_fonts(self):
+        self.status_font = font.Font(family='Microsoft YaHei UI', size=10, weight='bold')
+        self.score_font = font.Font(family='Microsoft YaHei UI', size=16, weight='bold')
+        self.level_font = font.Font(family='Microsoft YaHei UI', size=11, weight='bold')
+        self.input_font = font.Font(family='Microsoft YaHei UI', size=16)
+        self.hint_font = font.Font(family='Microsoft YaHei UI', size=9)
+        self.small_font = font.Font(family='Microsoft YaHei UI', size=9)
+        self.pause_font = font.Font(family='Microsoft YaHei UI', size=22, weight='bold')
+    
     def _create_widgets(self):
-        status_font = font.Font(family='Microsoft YaHei', size=11, weight='bold')
-        score_font = font.Font(family='Microsoft YaHei', size=18, weight='bold')
-        level_font = font.Font(family='Microsoft YaHei', size=12, weight='bold')
-        input_font = font.Font(family='Microsoft YaHei', size=18)
-        hint_font = font.Font(family='Microsoft YaHei', size=10)
-        
         status_frame = tk.Frame(
             self,
             bg=GameConfig.COLORS['status_bar_bg'],
             height=GameConfig.STATUS_AREA_HEIGHT
         )
-        status_frame.pack(fill=tk.X, pady=(0, 2))
+        status_frame.pack(fill=tk.X)
         status_frame.pack_propagate(False)
         
-        left_section = tk.Frame(status_frame, bg=GameConfig.COLORS['status_bar_bg'])
-        left_section.pack(side=tk.LEFT, padx=15, fill=tk.Y)
+        inner_status = tk.Frame(status_frame, bg=GameConfig.COLORS['status_bar_bg'])
+        inner_status.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+        
+        left_section = tk.Frame(inner_status, bg=GameConfig.COLORS['status_bar_bg'])
+        left_section.pack(side=tk.LEFT, fill=tk.Y)
         
         score_container = tk.Frame(
             left_section,
             bg=GameConfig.COLORS['status_card_bg'],
-            padx=15,
-            pady=5
+            padx=10,
+            pady=3
         )
-        score_container.pack(side=tk.LEFT, padx=(0, 10))
+        score_container.pack(side=tk.LEFT, padx=(0, 8))
         
-        score_label_text = tk.Label(
+        tk.Label(
             score_container,
             text='分数',
-            font=font.Font(family='Microsoft YaHei', size=9),
+            font=self.small_font,
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
-        )
-        score_label_text.pack(anchor=tk.W)
+        ).pack(anchor=tk.W)
         
         self.score_label = tk.Label(
             score_container,
             text=f'{self.game_state.score}',
-            font=score_font,
+            font=self.score_font,
             fg=GameConfig.COLORS['word_text'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -71,108 +78,51 @@ class GamePage(tk.Frame):
         combo_container = tk.Frame(
             left_section,
             bg=GameConfig.COLORS['status_card_bg'],
-            padx=15,
-            pady=5
+            padx=10,
+            pady=3
         )
-        combo_container.pack(side=tk.LEFT, padx=(0, 10))
+        combo_container.pack(side=tk.LEFT, padx=(0, 8))
         
-        combo_label_text = tk.Label(
+        tk.Label(
             combo_container,
             text='连击',
-            font=font.Font(family='Microsoft YaHei', size=9),
+            font=self.small_font,
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
-        )
-        combo_label_text.pack(anchor=tk.W)
+        ).pack(anchor=tk.W)
         
         self.combo_label = tk.Label(
             combo_container,
             text='0',
-            font=score_font,
+            font=self.score_font,
             fg=GameConfig.COLORS['combo_text'],
             bg=GameConfig.COLORS['status_card_bg']
         )
         self.combo_label.pack(anchor=tk.W)
         
-        center_section = tk.Frame(status_frame, bg=GameConfig.COLORS['status_bar_bg'])
-        center_section.pack(side=tk.LEFT, padx=15, fill=tk.Y, expand=True)
-        
-        health_container = tk.Frame(
-            center_section,
-            bg=GameConfig.COLORS['status_card_bg'],
-            padx=15,
-            pady=5
-        )
-        health_container.pack(side=tk.LEFT, padx=(0, 10))
-        
-        health_label_text = tk.Label(
-            health_container,
-            text='生命',
-            font=font.Font(family='Microsoft YaHei', size=9),
-            fg=GameConfig.COLORS['text_secondary'],
-            bg=GameConfig.COLORS['status_card_bg']
-        )
-        health_label_text.pack(anchor=tk.W)
-        
-        self.health_label = tk.Label(
-            health_container,
-            text='❤ ❤ ❤ ❤ ❤',
-            font=level_font,
-            fg=GameConfig.COLORS['health_good'],
-            bg=GameConfig.COLORS['status_card_bg']
-        )
-        self.health_label.pack(anchor=tk.W)
-        
-        level_container = tk.Frame(
-            center_section,
-            bg=GameConfig.COLORS['status_card_bg'],
-            padx=15,
-            pady=5
-        )
-        level_container.pack(side=tk.LEFT)
-        
-        level_label_text = tk.Label(
-            level_container,
-            text='等级',
-            font=font.Font(family='Microsoft YaHei', size=9),
-            fg=GameConfig.COLORS['text_secondary'],
-            bg=GameConfig.COLORS['status_card_bg']
-        )
-        level_label_text.pack(anchor=tk.W)
-        
-        self.level_label = tk.Label(
-            level_container,
-            text=f'{self.game_state.level}',
-            font=level_font,
-            fg=GameConfig.COLORS['word_text'],
-            bg=GameConfig.COLORS['status_card_bg']
-        )
-        self.level_label.pack(anchor=tk.W)
-        
-        right_section = tk.Frame(status_frame, bg=GameConfig.COLORS['status_bar_bg'])
-        right_section.pack(side=tk.RIGHT, padx=15, fill=tk.Y)
+        right_section = tk.Frame(inner_status, bg=GameConfig.COLORS['status_bar_bg'])
+        right_section.pack(side=tk.RIGHT, fill=tk.Y)
         
         difficulty_container = tk.Frame(
             right_section,
             bg=GameConfig.COLORS['status_card_bg'],
-            padx=15,
-            pady=5
+            padx=10,
+            pady=3
         )
-        difficulty_container.pack(side=tk.LEFT, padx=(0, 10))
+        difficulty_container.pack(side=tk.RIGHT, padx=(8, 0))
         
-        difficulty_label_text = tk.Label(
+        tk.Label(
             difficulty_container,
             text='难度',
-            font=font.Font(family='Microsoft YaHei', size=9),
+            font=self.small_font,
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
-        )
-        difficulty_label_text.pack(anchor=tk.W)
+        ).pack(anchor=tk.W)
         
         self.difficulty_label = tk.Label(
             difficulty_container,
             text=GameConfig.DIFFICULTY_SETTINGS[self.game_state.difficulty]['name'],
-            font=level_font,
+            font=self.level_font,
             fg=GameConfig.COLORS['text'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -181,26 +131,70 @@ class GamePage(tk.Frame):
         self.slow_effect_label = tk.Label(
             right_section,
             text='',
-            font=level_font,
+            font=self.level_font,
             fg=GameConfig.COLORS['special_slow'],
             bg=GameConfig.COLORS['status_bar_bg']
         )
-        self.slow_effect_label.pack(side=tk.LEFT)
+        self.slow_effect_label.pack(side=tk.RIGHT, padx=(0, 8))
         
-        self.pause_label = tk.Label(
-            right_section,
-            text='',
-            font=status_font,
-            fg=GameConfig.COLORS['text'],
-            bg=GameConfig.COLORS['status_bar_bg']
+        center_section = tk.Frame(inner_status, bg=GameConfig.COLORS['status_bar_bg'])
+        center_section.pack(side=tk.LEFT, fill=tk.Y, expand=True, padx=8)
+        
+        health_container = tk.Frame(
+            center_section,
+            bg=GameConfig.COLORS['status_card_bg'],
+            padx=10,
+            pady=3
         )
-        self.pause_label.pack(side=tk.RIGHT, padx=10)
+        health_container.pack(side=tk.LEFT, padx=(0, 8), expand=True)
+        
+        tk.Label(
+            health_container,
+            text='生命',
+            font=self.small_font,
+            fg=GameConfig.COLORS['text_secondary'],
+            bg=GameConfig.COLORS['status_card_bg']
+        ).pack(anchor=tk.W)
+        
+        self.health_label = tk.Label(
+            health_container,
+            text='❤ ❤ ❤ ❤ ❤',
+            font=self.level_font,
+            fg=GameConfig.COLORS['health_good'],
+            bg=GameConfig.COLORS['status_card_bg']
+        )
+        self.health_label.pack(anchor=tk.W)
+        
+        level_container = tk.Frame(
+            center_section,
+            bg=GameConfig.COLORS['status_card_bg'],
+            padx=10,
+            pady=3
+        )
+        level_container.pack(side=tk.LEFT, expand=True)
+        
+        tk.Label(
+            level_container,
+            text='等级',
+            font=self.small_font,
+            fg=GameConfig.COLORS['text_secondary'],
+            bg=GameConfig.COLORS['status_card_bg']
+        ).pack(anchor=tk.W)
+        
+        self.level_label = tk.Label(
+            level_container,
+            text=f'{self.game_state.level}',
+            font=self.level_font,
+            fg=GameConfig.COLORS['word_text'],
+            bg=GameConfig.COLORS['status_card_bg']
+        )
+        self.level_label.pack(anchor=tk.W)
         
         game_frame = tk.Frame(
             self,
             bg=GameConfig.COLORS['game_area']
         )
-        game_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 2))
+        game_frame.pack(fill=tk.BOTH, expand=True)
         
         self.game_canvas = tk.Canvas(
             game_frame,
@@ -217,16 +211,18 @@ class GamePage(tk.Frame):
             0, 0, 1, 1,
             fill=GameConfig.COLORS['background'],
             stipple='gray50',
-            state=tk.HIDDEN
+            state=tk.HIDDEN,
+            tags='pause_overlay'
         )
         
         self.pause_text = self.game_canvas.create_text(
             1, 1,
             text='游戏暂停\n按空格键继续',
-            font=('Microsoft YaHei', 24, 'bold'),
-            fill=GameConfig.COLORS['text'],
+            font=self.pause_font,
+            fill=GameConfig.COLORS['text_light'],
             justify=tk.CENTER,
-            state=tk.HIDDEN
+            state=tk.HIDDEN,
+            tags='pause_text'
         )
         
         input_frame = tk.Frame(
@@ -238,69 +234,70 @@ class GamePage(tk.Frame):
         input_frame.pack_propagate(False)
         
         input_inner = tk.Frame(input_frame, bg=GameConfig.COLORS['input_bg'])
-        input_inner.pack(expand=True)
+        input_inner.pack(fill=tk.BOTH, expand=True, padx=15, pady=8)
         
-        input_label = tk.Label(
-            input_inner,
+        input_top = tk.Frame(input_inner, bg=GameConfig.COLORS['input_bg'])
+        input_top.pack(fill=tk.X, expand=True)
+        
+        tk.Label(
+            input_top,
             text='🎯',
-            font=input_font,
+            font=self.input_font,
             bg=GameConfig.COLORS['input_bg']
-        )
-        input_label.pack(side=tk.LEFT, padx=(10, 5))
+        ).pack(side=tk.LEFT, padx=(0, 8))
         
         self.input_var = tk.StringVar()
         self.input_entry = tk.Entry(
-            input_inner,
+            input_top,
             textvariable=self.input_var,
-            font=input_font,
+            font=self.input_font,
             fg=GameConfig.COLORS['input_text'],
             bg=GameConfig.COLORS['highlight'],
             insertbackground=GameConfig.COLORS['word_text'],
-            width=25,
+            width=22,
             justify=tk.CENTER,
             relief=tk.FLAT,
-            highlightbackground=GameConfig.COLORS['text'],
-            highlightcolor=GameConfig.COLORS['text'],
+            highlightbackground=GameConfig.COLORS['card_border'],
+            highlightcolor=GameConfig.COLORS['highlight'],
             highlightthickness=2
         )
-        self.input_entry.pack(side=tk.LEFT, padx=10, ipady=8)
+        self.input_entry.pack(side=tk.LEFT, padx=8, ipady=6, fill=tk.X, expand=True)
         self.input_entry.focus_set()
         
         self.submit_button = tk.Button(
-            input_inner,
+            input_top,
             text='确认',
-            font=font.Font(family='Microsoft YaHei', size=14, weight='bold'),
-            fg=GameConfig.COLORS['word_text'],
+            font=font.Font(family='Microsoft YaHei UI', size=13, weight='bold'),
+            fg='#ffffff',
             bg=GameConfig.COLORS['button'],
             activebackground=GameConfig.COLORS['button_hover'],
-            activeforeground=GameConfig.COLORS['word_text'],
+            activeforeground='#ffffff',
             cursor='hand2',
             width=8,
             relief=tk.FLAT,
             command=self._submit_word
         )
-        self.submit_button.pack(side=tk.LEFT, padx=10, ipady=8)
+        self.submit_button.pack(side=tk.LEFT, padx=8, ipady=6)
         
-        hint_frame = tk.Frame(input_frame, bg=GameConfig.COLORS['input_bg'])
-        hint_frame.pack(side=tk.BOTTOM, fill=tk.X, pady=(0, 5))
+        input_bottom = tk.Frame(input_inner, bg=GameConfig.COLORS['input_bg'])
+        input_bottom.pack(fill=tk.X, pady=(5, 0))
         
-        hint_label = tk.Label(
-            hint_frame,
+        tk.Label(
+            input_bottom,
             text='回车确认 | 空格暂停',
-            font=hint_font,
+            font=self.hint_font,
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['input_bg']
-        )
-        hint_label.pack(side=tk.LEFT, padx=20)
+        ).pack(side=tk.LEFT)
         
         self.combo_multiplier_label = tk.Label(
-            hint_frame,
+            input_bottom,
             text='',
-            font=hint_font,
+            font=self.hint_font,
             fg=GameConfig.COLORS['combo_text'],
             bg=GameConfig.COLORS['input_bg']
         )
-        self.combo_multiplier_label.pack(side=tk.RIGHT, padx=20)
+        self.combo_multiplier_label.pack(side=tk.RIGHT)
         
         self._update_status_display()
     
@@ -346,25 +343,22 @@ class GamePage(tk.Frame):
             tags='bg_decor'
         )
         
-        danger_label = self.game_canvas.create_text(
+        self.game_canvas.create_text(
             60, danger_y - 15,
             text='⚠ 危险区域',
-            font=('Microsoft YaHei', 10),
+            font=('Microsoft YaHei UI', 10),
             fill=GameConfig.COLORS['health_danger'],
             tags='bg_decor'
         )
         
-        canvas_width2 = self.game_canvas.winfo_width()
-        canvas_height2 = self.game_canvas.winfo_height()
-        
-        if canvas_width2 > 100 and canvas_height2 > 100:
+        if canvas_width > 100 and canvas_height > 100:
             self.game_canvas.coords(
                 self.pause_overlay,
-                0, 0, canvas_width2, canvas_height2
+                0, 0, canvas_width, canvas_height
             )
             self.game_canvas.coords(
                 self.pause_text,
-                canvas_width2 // 2, canvas_height2 // 2
+                canvas_width // 2, canvas_height // 2
             )
     
     def _bind_events(self):
@@ -479,11 +473,11 @@ class GamePage(tk.Frame):
                     tags='word'
                 )
                 
-                icon_id = self.game_canvas.create_text(
+                self.game_canvas.create_text(
                     bbox_x_left - 20,
                     word.y,
                     text=special_icon,
-                    font=('Microsoft YaHei', 20),
+                    font=('Microsoft YaHei UI', 20),
                     fill='#ffffff',
                     tags='word'
                 )
@@ -501,18 +495,18 @@ class GamePage(tk.Frame):
                     word.x,
                     word.y,
                     text=matched_part,
-                    font=('Microsoft YaHei', matched_font_size, 'bold'),
+                    font=('Microsoft YaHei UI', matched_font_size, 'bold'),
                     fill=matched_color,
                     tags='word'
                 )
                 
                 bbox = self.game_canvas.bbox(matched_text_id)
                 if bbox:
-                    remaining_text_id = self.game_canvas.create_text(
+                    self.game_canvas.create_text(
                         bbox[2],
                         word.y,
                         text=remaining_part,
-                        font=('Microsoft YaHei', remaining_font_size),
+                        font=('Microsoft YaHei UI', remaining_font_size),
                         fill=remaining_color,
                         tags='word',
                         anchor=tk.W
@@ -535,7 +529,7 @@ class GamePage(tk.Frame):
                     word.x,
                     word.y,
                     text=word.word,
-                    font=('Microsoft YaHei', font_size, 'bold' if danger_level > 0.5 else 'normal'),
+                    font=('Microsoft YaHei UI', font_size, 'bold' if danger_level > 0.5 else 'normal'),
                     fill=color,
                     tags='word'
                 )
@@ -683,13 +677,11 @@ class GamePage(tk.Frame):
             )
         
         if is_paused:
-            self.pause_label.config(text='⏸ 已暂停')
             self.game_canvas.itemconfig(self.pause_overlay, state=tk.NORMAL)
             self.game_canvas.itemconfig(self.pause_text, state=tk.NORMAL)
-            self.game_canvas.tag_raise(self.pause_overlay)
-            self.game_canvas.tag_raise(self.pause_text)
+            self.game_canvas.tag_raise('pause_overlay')
+            self.game_canvas.tag_raise('pause_text')
         else:
-            self.pause_label.config(text='')
             self.game_canvas.itemconfig(self.pause_overlay, state=tk.HIDDEN)
             self.game_canvas.itemconfig(self.pause_text, state=tk.HIDDEN)
         
