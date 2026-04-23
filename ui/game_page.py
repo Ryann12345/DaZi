@@ -19,17 +19,17 @@ class GamePage(tk.Frame):
         self.is_running = False
         
         self.effects_manager = None
-        self.last_combo_display_time = 0
+        self.game_canvas = None
         
         self._create_widgets()
         self._bind_events()
     
     def _create_widgets(self):
-        status_font = font.Font(family='Arial', size=11, weight='bold')
-        score_font = font.Font(family='Arial', size=18, weight='bold')
-        level_font = font.Font(family='Arial', size=12, weight='bold')
-        input_font = font.Font(family='Arial', size=18)
-        hint_font = font.Font(family='Arial', size=10)
+        status_font = font.Font(family='Microsoft YaHei', size=11, weight='bold')
+        score_font = font.Font(family='Microsoft YaHei', size=18, weight='bold')
+        level_font = font.Font(family='Microsoft YaHei', size=12, weight='bold')
+        input_font = font.Font(family='Microsoft YaHei', size=18)
+        hint_font = font.Font(family='Microsoft YaHei', size=10)
         
         status_frame = tk.Frame(
             self,
@@ -53,7 +53,7 @@ class GamePage(tk.Frame):
         score_label_text = tk.Label(
             score_container,
             text='分数',
-            font=font.Font(family='Arial', size=9),
+            font=font.Font(family='Microsoft YaHei', size=9),
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -79,7 +79,7 @@ class GamePage(tk.Frame):
         combo_label_text = tk.Label(
             combo_container,
             text='连击',
-            font=font.Font(family='Arial', size=9),
+            font=font.Font(family='Microsoft YaHei', size=9),
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -108,7 +108,7 @@ class GamePage(tk.Frame):
         health_label_text = tk.Label(
             health_container,
             text='生命',
-            font=font.Font(family='Arial', size=9),
+            font=font.Font(family='Microsoft YaHei', size=9),
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -134,7 +134,7 @@ class GamePage(tk.Frame):
         level_label_text = tk.Label(
             level_container,
             text='等级',
-            font=font.Font(family='Arial', size=9),
+            font=font.Font(family='Microsoft YaHei', size=9),
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -163,7 +163,7 @@ class GamePage(tk.Frame):
         difficulty_label_text = tk.Label(
             difficulty_container,
             text='难度',
-            font=font.Font(family='Arial', size=9),
+            font=font.Font(family='Microsoft YaHei', size=9),
             fg=GameConfig.COLORS['text_secondary'],
             bg=GameConfig.COLORS['status_card_bg']
         )
@@ -198,19 +198,14 @@ class GamePage(tk.Frame):
         
         game_frame = tk.Frame(
             self,
-            bg=GameConfig.COLORS['game_area'],
-            width=GameConfig.WINDOW_WIDTH,
-            height=GameConfig.GAME_AREA_HEIGHT
+            bg=GameConfig.COLORS['game_area']
         )
         game_frame.pack(fill=tk.BOTH, expand=True, pady=(0, 2))
-        game_frame.pack_propagate(False)
         
         self.game_canvas = tk.Canvas(
             game_frame,
             bg=GameConfig.COLORS['game_area'],
-            highlightthickness=0,
-            width=GameConfig.WINDOW_WIDTH,
-            height=GameConfig.GAME_AREA_HEIGHT
+            highlightthickness=0
         )
         self.game_canvas.pack(fill=tk.BOTH, expand=True)
         
@@ -219,17 +214,16 @@ class GamePage(tk.Frame):
         self._draw_background_decor()
         
         self.pause_overlay = self.game_canvas.create_rectangle(
-            0, 0, GameConfig.WINDOW_WIDTH, GameConfig.GAME_AREA_HEIGHT,
+            0, 0, 1, 1,
             fill=GameConfig.COLORS['background'],
             stipple='gray50',
             state=tk.HIDDEN
         )
         
         self.pause_text = self.game_canvas.create_text(
-            GameConfig.WINDOW_WIDTH // 2,
-            GameConfig.GAME_AREA_HEIGHT // 2,
+            1, 1,
             text='游戏暂停\n按空格键继续',
-            font=('Arial', 24, 'bold'),
+            font=('Microsoft YaHei', 24, 'bold'),
             fill=GameConfig.COLORS['text'],
             justify=tk.CENTER,
             state=tk.HIDDEN
@@ -275,7 +269,7 @@ class GamePage(tk.Frame):
         self.submit_button = tk.Button(
             input_inner,
             text='确认',
-            font=font.Font(family='Arial', size=14, weight='bold'),
+            font=font.Font(family='Microsoft YaHei', size=14, weight='bold'),
             fg=GameConfig.COLORS['word_text'],
             bg=GameConfig.COLORS['button'],
             activebackground=GameConfig.COLORS['button_hover'],
@@ -307,58 +301,85 @@ class GamePage(tk.Frame):
             bg=GameConfig.COLORS['input_bg']
         )
         self.combo_multiplier_label.pack(side=tk.RIGHT, padx=20)
+        
+        self._update_status_display()
     
     def _draw_background_decor(self):
-        canvas = self.game_canvas
-        width = GameConfig.WINDOW_WIDTH
-        height = GameConfig.GAME_AREA_HEIGHT
+        self.update_idletasks()
+        canvas_width = self.game_canvas.winfo_width()
+        canvas_height = self.game_canvas.winfo_height()
         
-        for x in range(0, width, 50):
-            canvas.create_line(
-                x, 0, x, height,
+        if canvas_width < 100 or canvas_height < 100:
+            canvas_width = GameConfig.WINDOW_WIDTH
+            canvas_height = GameConfig.GAME_AREA_HEIGHT
+        
+        self.game_canvas.delete('bg_decor')
+        
+        for x in range(0, canvas_width, 50):
+            self.game_canvas.create_line(
+                x, 0, x, canvas_height,
                 fill=GameConfig.COLORS['grid_line'],
                 tags='bg_decor'
             )
         
-        for y in range(0, height, 50):
-            canvas.create_line(
-                0, y, width, y,
+        for y in range(0, canvas_height, 50):
+            self.game_canvas.create_line(
+                0, y, canvas_width, y,
                 fill=GameConfig.COLORS['grid_line'],
                 tags='bg_decor'
             )
         
-        danger_y = height * (1 - GameConfig.DANGER_ZONE_RATIO)
+        danger_y = canvas_height * (1 - GameConfig.DANGER_ZONE_RATIO)
         
-        canvas.create_rectangle(
-            0, danger_y, width, height,
+        self.game_canvas.create_rectangle(
+            0, danger_y, canvas_width, canvas_height,
             fill=GameConfig.COLORS['highlight'],
             outline='',
             tags='bg_decor'
         )
         
-        self.danger_line = canvas.create_line(
-            0, danger_y, width, danger_y,
+        self.danger_line = self.game_canvas.create_line(
+            0, danger_y, canvas_width, danger_y,
             fill=GameConfig.COLORS['danger_line'],
             width=2,
             dash=(10, 5),
             tags='bg_decor'
         )
         
-        danger_label = canvas.create_text(
+        danger_label = self.game_canvas.create_text(
             60, danger_y - 15,
             text='⚠ 危险区域',
-            font=('Arial', 10),
+            font=('Microsoft YaHei', 10),
             fill=GameConfig.COLORS['health_danger'],
             tags='bg_decor'
         )
+        
+        canvas_width2 = self.game_canvas.winfo_width()
+        canvas_height2 = self.game_canvas.winfo_height()
+        
+        if canvas_width2 > 100 and canvas_height2 > 100:
+            self.game_canvas.coords(
+                self.pause_overlay,
+                0, 0, canvas_width2, canvas_height2
+            )
+            self.game_canvas.coords(
+                self.pause_text,
+                canvas_width2 // 2, canvas_height2 // 2
+            )
     
     def _bind_events(self):
         self.input_entry.bind('<Return>', lambda event: self._submit_word())
         self.input_entry.bind('<space>', lambda event: self._toggle_pause())
         self.bind_all('<space>', lambda event: self._toggle_pause())
+        self.bind('<Configure>', self._on_resize)
+    
+    def _on_resize(self, event):
+        if self.game_canvas and self.is_running:
+            self._draw_background_decor()
     
     def _start_game_loop(self):
         self.is_running = True
+        self._draw_background_decor()
         self._spawn_word()
         self._game_loop()
     
@@ -387,7 +408,12 @@ class GamePage(tk.Frame):
         
         if not self.game_state.is_paused:
             word, special_type = self.word_generator.get_word_with_special(self.game_state.level)
-            x = random.randint(60, GameConfig.WINDOW_WIDTH - 100)
+            
+            canvas_width = self.game_canvas.winfo_width()
+            if canvas_width < 100:
+                canvas_width = GameConfig.WINDOW_WIDTH
+            
+            x = random.randint(60, canvas_width - 100)
             y = -30
             
             falling_word = FallingWord(
@@ -405,10 +431,14 @@ class GamePage(tk.Frame):
         )
     
     def _update_words(self):
+        canvas_height = self.game_canvas.winfo_height()
+        if canvas_height < 100:
+            canvas_height = GameConfig.GAME_AREA_HEIGHT
+        
         for word in self.falling_words[:]:
             word.update()
             
-            if word.is_out_of_bounds(GameConfig.GAME_AREA_HEIGHT):
+            if word.is_out_of_bounds(canvas_height):
                 self.falling_words.remove(word)
                 self._word_missed()
     
@@ -416,6 +446,9 @@ class GamePage(tk.Frame):
         self.game_canvas.delete('word')
         
         current_input = self.input_var.get().lower()
+        canvas_height = self.game_canvas.winfo_height()
+        if canvas_height < 100:
+            canvas_height = GameConfig.GAME_AREA_HEIGHT
         
         for word in self.falling_words:
             if word.matched:
@@ -423,7 +456,7 @@ class GamePage(tk.Frame):
             
             matched_part, remaining_part = word.get_display_text(current_input)
             is_matching = bool(matched_part)
-            danger_level = word.get_danger_level(GameConfig.GAME_AREA_HEIGHT)
+            danger_level = word.get_danger_level(canvas_height)
             special_info = word.get_special_info()
             
             if special_info:
@@ -450,7 +483,7 @@ class GamePage(tk.Frame):
                     bbox_x_left - 20,
                     word.y,
                     text=special_icon,
-                    font=('Arial', 20),
+                    font=('Microsoft YaHei', 20),
                     fill='#ffffff',
                     tags='word'
                 )
@@ -468,7 +501,7 @@ class GamePage(tk.Frame):
                     word.x,
                     word.y,
                     text=matched_part,
-                    font=('Arial', matched_font_size, 'bold'),
+                    font=('Microsoft YaHei', matched_font_size, 'bold'),
                     fill=matched_color,
                     tags='word'
                 )
@@ -479,7 +512,7 @@ class GamePage(tk.Frame):
                         bbox[2],
                         word.y,
                         text=remaining_part,
-                        font=('Arial', remaining_font_size),
+                        font=('Microsoft YaHei', remaining_font_size),
                         fill=remaining_color,
                         tags='word',
                         anchor=tk.W
@@ -502,7 +535,7 @@ class GamePage(tk.Frame):
                     word.x,
                     word.y,
                     text=word.word,
-                    font=('Arial', font_size, 'bold' if danger_level > 0.5 else 'normal'),
+                    font=('Microsoft YaHei', font_size, 'bold' if danger_level > 0.5 else 'normal'),
                     fill=color,
                     tags='word'
                 )
@@ -555,10 +588,17 @@ class GamePage(tk.Frame):
             
             current_combo = self.game_state.get_current_combo()
             if current_combo >= 2:
+                canvas_width = self.game_canvas.winfo_width()
+                canvas_height = self.game_canvas.winfo_height()
+                if canvas_width < 100:
+                    canvas_width = GameConfig.WINDOW_WIDTH
+                if canvas_height < 100:
+                    canvas_height = GameConfig.GAME_AREA_HEIGHT
+                
                 combo_tier = self.game_state.combo_system.get_combo_tier()
                 self.effects_manager.create_combo_display(
-                    GameConfig.WINDOW_WIDTH // 2,
-                    GameConfig.GAME_AREA_HEIGHT // 3,
+                    canvas_width // 2,
+                    canvas_height // 3,
                     current_combo,
                     combo_tier
                 )
@@ -630,6 +670,18 @@ class GamePage(tk.Frame):
         
         is_paused = self.game_state.toggle_pause()
         
+        canvas_width = self.game_canvas.winfo_width()
+        canvas_height = self.game_canvas.winfo_height()
+        if canvas_width > 100 and canvas_height > 100:
+            self.game_canvas.coords(
+                self.pause_overlay,
+                0, 0, canvas_width, canvas_height
+            )
+            self.game_canvas.coords(
+                self.pause_text,
+                canvas_width // 2, canvas_height // 2
+            )
+        
         if is_paused:
             self.pause_label.config(text='⏸ 已暂停')
             self.game_canvas.itemconfig(self.pause_overlay, state=tk.NORMAL)
@@ -670,6 +722,7 @@ class GamePage(tk.Frame):
     
     def pack(self, **kwargs):
         super().pack(**kwargs)
+        self.update_idletasks()
         self.after(100, self._start_game_loop)
     
     def destroy(self):
