@@ -1,5 +1,6 @@
 import random
 from .words import WORD_LIST
+from .special_word import SpecialWord
 
 class WordGenerator:
     def __init__(self):
@@ -19,3 +20,8 @@ class WordGenerator:
             suitable_words = self.word_list
         
         return random.choice(suitable_words).lower()
+    
+    def get_word_with_special(self, level=1):
+        word = self.get_random_word(level)
+        special_type = SpecialWord.get_random_type()
+        return word, special_type
