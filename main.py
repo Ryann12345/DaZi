@@ -34,11 +34,11 @@ class TypingDefenseGame:
         self.current_page = GamePage(self.root, self, difficulty)
         self.current_page.pack(fill=tk.BOTH, expand=True)
     
-    def end_game(self, final_score, level):
+    def end_game(self, final_score, level, game_stats=None):
         if self.current_page:
             self.current_page.destroy()
         
-        self.current_page = EndPage(self.root, self, final_score, level)
+        self.current_page = EndPage(self.root, self, final_score, level, game_stats)
         self.current_page.pack(fill=tk.BOTH, expand=True)
     
     def restart_game(self):
